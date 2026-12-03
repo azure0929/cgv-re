@@ -1,0 +1,134 @@
+.movie-artwork {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: inherit;
+  padding: clamp(18px, 3vw, 32px);
+  color: #fff;
+  background: #222630;
+}
+
+.movie-artwork--has-poster {
+  padding: 0;
+  background: #181a20;
+}
+
+.movie-artwork-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.movie-artwork--has-poster::before,
+.movie-artwork--has-poster::after {
+  display: none;
+}
+
+.movie-artwork::before,
+.movie-artwork::after,
+.movie-artwork-orbit {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.movie-artwork::before {
+  inset: auto -16% -34% 25%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+}
+
+.movie-artwork::after {
+  inset: auto -5% -24% 38%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+}
+
+.movie-artwork-orbit {
+  top: 16%;
+  right: -15%;
+  width: 74%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px rgba(255, 255, 255, 0.025),
+    0 0 0 48px rgba(255, 255, 255, 0.02);
+}
+
+.movie-artwork-kicker,
+.movie-artwork-date {
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.movie-artwork strong {
+  max-width: 92%;
+  overflow-wrap: anywhere;
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 850;
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.movie-artwork--doomsday {
+  background:
+    radial-gradient(ellipse at 75% 38%, rgba(251, 67, 87, 0.74), transparent 3%),
+    radial-gradient(ellipse at 74% 40%, rgba(93, 26, 42, 0.94), transparent 34%),
+    linear-gradient(145deg, #1d222b, #090a0d 72%);
+}
+
+.movie-artwork--dune,
+.movie-artwork--dune-special {
+  background:
+    radial-gradient(ellipse at 73% 44%, rgba(252, 206, 143, 0.8), transparent 5%),
+    radial-gradient(ellipse at 72% 45%, rgba(197, 138, 82, 0.5), transparent 33%),
+    linear-gradient(145deg, #6e503d, #211d1a 72%);
+}
+
+.movie-artwork--animation,
+.movie-artwork--holiday {
+  background:
+    radial-gradient(circle at 76% 34%, rgba(255, 210, 111, 0.8), transparent 5%),
+    radial-gradient(ellipse at 76% 36%, rgba(122, 184, 178, 0.48), transparent 32%),
+    linear-gradient(145deg, #2d6564, #182a38 78%);
+}
+
+.movie-artwork--concert {
+  background:
+    radial-gradient(ellipse at 72% 42%, rgba(255, 228, 163, 0.9), transparent 4%),
+    radial-gradient(ellipse at 72% 42%, rgba(202, 151, 92, 0.46), transparent 30%),
+    linear-gradient(145deg, #3c4761, #171b29 76%);
+}
+
+.movie-artwork--snowfall {
+  background:
+    radial-gradient(ellipse at 76% 36%, rgba(202, 225, 238, 0.75), transparent 4%),
+    radial-gradient(ellipse at 76% 40%, rgba(103, 148, 181, 0.48), transparent 32%),
+    linear-gradient(145deg, #476475, #1b2532 74%);
+}
+
+@media (max-width: 620px) {
+  .movie-artwork {
+    padding: 16px;
+  }
+
+  .movie-artwork-kicker,
+  .movie-artwork-date {
+    font-size: 8px;
+  }
+}

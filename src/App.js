@@ -4,19 +4,23 @@ import Making from "@/routes/Making.js";
 import Footer from "@/common/Footer.js";
 import ScrollToTop from "./components/ScrollToTop";
 import "@/App.scss";
+import { AuthProvider } from "@/context/AuthContext";
 
 function App() {
   return (
-    <div>
+    <AuthProvider>
       <div className="container">
-        <Routes>
-          <Route path="/" element={<Main />} />
-          <Route path="/making" element={<Making />} />
-        </Routes>
+        <main className="app-main">
+          <Routes>
+            <Route path="/" element={<Main />} />
+            <Route path="/making" element={<Making />} />
+            <Route path="*" element={<Main />} />
+          </Routes>
+        </main>
         <ScrollToTop />
         <Footer />
       </div>
-    </div>
+    </AuthProvider>
   );
 }
 

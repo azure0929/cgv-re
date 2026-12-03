@@ -1,428 +1,198 @@
-import { useState, useCallback, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import AOS from "aos";
-import "aos/dist/aos.css";
-import upcoming01 from "@/assets/upcoming01.webp";
-import upcoming02 from "@/assets/upcoming02.webp";
-import upcoming03 from "@/assets/upcoming03.webp";
-import upcoming04 from "@/assets/upcoming04.webp";
-import upcoming05 from "@/assets/upcoming05.webp";
-import upcoming06 from "@/assets/upcoming06.webp";
-import upcoming07 from "@/assets/upcoming07.webp";
-import upcoming08 from "@/assets/upcoming08.webp";
-import upcoming09 from "@/assets/upcoming09.webp";
-import upcoming10 from "@/assets/upcoming10.webp";
-import upcoming11 from "@/assets/upcoming11.webp";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import play from "@/assets/play.png";
-import "@/App.scss";
+import {
+  faArrowRight,
+  faBell,
+  faCheck,
+  faChevronUp,
+  faPlay,
+} from "@fortawesome/free-solid-svg-icons";
+import { movieData, catalogUpdatedAt } from "@/data/MovieData";
+import MovieArtwork from "@/components/MovieArtwork";
+import TrailerModal from "@/common/TrailerModal";
 import "@/scss/Upcoming.scss";
 
+const spotlightMovies = movieData.filter((movie) => movie.inSpotlight);
+
 function Upcoming() {
-  // Trailer Modal
-  const [showModal, setShowModal] = useState(false);
-  const [videoSource, setVideoSource] = useState("");
+  const [selectedId, setSelectedId] = useState(spotlightMovies[0].id);
+  const [alerts, setAlerts] = useState([]);
+  const [trailer, setTrailer] = useState(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const selectedMovie =
+    spotlightMovies.find((movie) => movie.id === selectedId) ||
+    spotlightMovies[0];
+  const selectedAlert = alerts.includes(selectedMovie.id);
 
-  const openModal = useCallback((source) => {
-    setVideoSource(source);
-    setShowModal(true);
-  }, []);
-
-  const handleCloseModal = useCallback(() => {
-    setVideoSource("");
-    setShowModal(false);
-  }, []);
-
-  // Navigate
-  const navigate = useNavigate();
-
-  const handleNavigation = (path) => {
-    navigate(path);
+  const toggleAlert = (movieId) => {
+    setAlerts((current) =>
+      current.includes(movieId)
+        ? current.filter((id) => id !== movieId)
+        : [...current, movieId]
+    );
   };
 
-  // AOS
-  useEffect(() => {
-    AOS.init();
-  });
-
   return (
-    <div>
-      {/* section :  */}
-      <section className="upcoming">
-        {/* 모달 */}
-        {showModal && (
-          <div className="modal">
-            <div className="inner">
-              <div>
-                <button onClick={handleCloseModal}>
-                  <FontAwesomeIcon icon={faXmark} />
+    <section
+      aria-labelledby="upcoming-title"
+      className="upcoming"
+      id="upcoming"
+    >
+      <div className="section-shell">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">UP NEXT · {catalogUpdatedAt}</span>
+            <h2 id="upcoming-title">기다리는 영화가 있다면</h2>
+          </div>
+          <span className="section-aside">공식 개봉 일정 기준 스냅샷</span>
+        </div>
+        <div className="upcoming-layout">
+          <article
+            className={`upcoming-feature ${detailsOpen ? "is-open" : ""}`}
+          >
+            <div className="upcoming-feature-image">
+              <MovieArtwork
+                className="upcoming-feature-artwork"
+                movie={selectedMovie}
+              />
+              <span className="upcoming-feature-tag">{selectedMovie.label}</span>
+              <div className="upcoming-feature-info" id="upcoming-details">
+              <div className="upcoming-feature-title">
+                <div>
+                  <span>{selectedMovie.genre} · {selectedMovie.age}</span>
+                  <h3>{selectedMovie.title}</h3>
+                </div>
+                <button
+                  aria-label={
+                    selectedAlert
+                      ? `${selectedMovie.title} 알림 취소`
+                      : `${selectedMovie.title} 알림 받기`
+                  }
+                  aria-pressed={selectedAlert}
+                  className={`alert-button ${selectedAlert ? "active" : ""}`}
+                  onClick={() => toggleAlert(selectedMovie.id)}
+                  type="button"
+                >
+                  <FontAwesomeIcon icon={selectedAlert ? faCheck : faBell} />
                 </button>
               </div>
-              <video controls autoPlay loop muted>
-                <source src={videoSource} type="video/mp4" />
-              </video>
-            </div>
-          </div>
-        )}
-        <div className="inner">
-          <div className="title" data-aos="fade-up" data-aos-duration="800">
-            <div className="left">
-              <h2>상영예정작</h2>
-            </div>
-            <div className="right" onClick={() => handleNavigation("/making")}>
-              전체보기
-              <div href="#none" className="icon">
-                <FontAwesomeIcon icon={faAngleRight} />
-              </div>
-            </div>
-          </div>
-          <div className="movie">
-            <div className="left" data-aos="fade-up" data-aos-duration="900">
-              <div className="poster">
-                <img src={upcoming01} alt="탈주" loading="lazy" />
-                <div className="eff">
-                  <div
-                    className="btn"
-                    onClick={() =>
-                      openModal(
-                        "https://h.vod.cgv.co.kr/vodCGVa/88267/88267_226464_1200_128_960_540.mp4"
-                      )
-                    }
+              <p>{selectedMovie.synopsis}</p>
+              <p className="upcoming-release-date">
+                {selectedMovie.releaseDate
+                  ? `개봉 예정 · ${selectedMovie.releaseDate.replace(/-/g, ".")}`
+                  : "개봉 일정 · 공식 안내 확인"}
+              </p>
+              {selectedAlert && (
+                <p className="alert-confirmation" role="status">
+                  이 기기에서 알림을 설정했어요. 실제 알림은 전송되지 않습니다.
+                </p>
+              )}
+              <div className="upcoming-actions">
+                {selectedMovie.youtubeId || selectedMovie.trailerUrl ? (
+                  <button
+                    className="secondary-button"
+                    onClick={() => setTrailer(selectedMovie)}
+                    type="button"
                   >
-                    <img
-                      className="play"
-                      src={play}
-                      alt="play"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="link">
-                    <button onClick={() => handleNavigation("/making")}>
-                      상세보기
-                    </button>
-                  </div>
-                </div>
+                    <FontAwesomeIcon icon={faPlay} />
+                    공식 예고편
+                  </button>
+                ) : (
+                  <a
+                    className="secondary-button"
+                    href={selectedMovie.sourceUrl}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    CGV 정보 확인
+                  </a>
+                )}
+                <Link
+                  className="primary-button"
+                  to={`/making?movie=${encodeURIComponent(selectedMovie.id)}`}
+                >
+                  예매 여정 체험
+                  <FontAwesomeIcon icon={faArrowRight} />
+                </Link>
               </div>
-              <div
-                className="detail"
-                data-aos="fade-up"
-                data-aos-duration="1000"
-              >
-                <div className="title">
-                  <h4>탈주</h4>
-                  <span>24.07.03</span>
-                </div>
-                <div className="summary">
-                  <p>
-                    <strong>"내 앞길 내가 정했습니다."</strong>
-                    <br />
-                    휴전선 인근 북한 최전방 군부대. 10년 만기 제대를 앞둔
-                    중사...
-                  </p>
-                </div>
-                <div className="list">
-                  <h4>영화 선택</h4>
-                  <div className="choice">
-                    <ul>
-                      <li>탈주</li>
-                      <li>탈주(무대인사)</li>
-                    </ul>
-                    <ul>
-                      <li>탈주(무대인사,DOLBY ATMOS mix 2D)</li>
-                      <li>탈주(무대인사,PRIVATE BOX)</li>
-                    </ul>
-                    <ul>
-                      <li>탈주(쿨썸머 특가)</li>
-                      <li>탈주(DOLBY ATMOS mix 2D)</li>
-                    </ul>
-                    <ul>
-                      <li>탈주(PRIVATE BOX)</li>
-                      <li>탈주(SOUNDX 2D)</li>
-                    </ul>
-                    <ul>
-                      <li>탈주(SUITE CINEMA)</li>
-                    </ul>
-                  </div>
-                </div>
-                <div className="link">
-                  <button onClick={() => handleNavigation("/making")}>
-                    예매
-                  </button>
-                  <button onClick={() => handleNavigation("/making")}>
-                    무대인사
-                  </button>
-                </div>
+                <button
+                  aria-controls="upcoming-details"
+                  aria-expanded={detailsOpen}
+                  className="upcoming-reveal-button"
+                  onClick={(event) => {
+                    const nextOpen = !detailsOpen;
+                    setDetailsOpen(nextOpen);
+                    if (!nextOpen) event.currentTarget.blur();
+                  }}
+                  type="button"
+                >
+                  {detailsOpen
+                    ? "상세 정보 닫기"
+                    : "호버 또는 터치로 상세 정보 보기"}
+                  <FontAwesomeIcon icon={faChevronUp} />
+                </button>
               </div>
             </div>
-            <div className="right" data-aos="fade-up" data-aos-duration="1100">
-              <ul>
-                <li>
-                  <div>
-                    <img src={upcoming02} alt="듄 - 파트2" loading="lazy" />
-                    <div className="eff">
-                      <div
-                        className="btn"
-                        onClick={() =>
-                          openModal(
-                            "https://h.vod.cgv.co.kr/vodCGVa/87947/87947_223266_1200_128_960_540.mp4"
-                          )
-                        }
-                      >
-                        <img
-                          className="play"
-                          src={play}
-                          alt="play"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>듄 - 파트2</span>
-                </li>
-                <li>
-                  <div>
-                    <img
-                      src={upcoming03}
-                      alt="극장판 도라에몽 - 진구의 지구 교향곡"
-                      loading="lazy"
-                    />
-                    <div className="eff">
-                      <div
-                        className="btn"
-                        onClick={() =>
-                          openModal(
-                            "https://h.vod.cgv.co.kr/vodCGVa/88378/88378_226895_1200_128_960_540.mp4"
-                          )
-                        }
-                      >
-                        <img
-                          className="play"
-                          src={play}
-                          alt="play"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>극장판 도라에몽 - 진구의 지구 교향곡</span>
-                </li>
-              </ul>
-              <ul>
-                <li>
-                  <div>
-                    <img src={upcoming04} alt="탈출" loading="lazy" />
-                    <div className="eff">
-                      <div
-                        className="btn"
-                        onClick={() =>
-                          openModal(
-                            "https://h.vod.cgv.co.kr/vodCGVa/88384/88384_226770_1200_128_960_540.mp4"
-                          )
-                        }
-                      >
-                        <img
-                          className="play"
-                          src={play}
-                          alt="play"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>탈출</span>
-                </li>
-                <li>
-                  <div>
-                    <img
-                      src={upcoming05}
-                      alt="명탐정 코난 VS 괴도 키드"
-                      loading="lazy"
-                    />
-                    <div className="eff">
-                      <div
-                        className="btn"
-                        onClick={() =>
-                          openModal(
-                            "https://h.vod.cgv.co.kr/vodCGVa/88272/88272_225735_1200_128_960_540.mp4"
-                          )
-                        }
-                      >
-                        <img
-                          className="play"
-                          src={play}
-                          alt="play"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>명탐정 코난 VS 괴도 키드</span>
-                </li>
-              </ul>
-              <ul>
-                <li>
-                  <div>
-                    <img
-                      src={upcoming06}
-                      alt="데드풀과 울버린"
-                      loading="lazy"
-                    />
-                    <div className="eff">
-                      <div
-                        className="btn"
-                        onClick={() =>
-                          openModal(
-                            "https://h.vod.cgv.co.kr/vodCGVa/88228/88228_226059_1200_128_960_540.mp4"
-                          )
-                        }
-                      >
-                        <img
-                          className="play"
-                          src={play}
-                          alt="play"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>데드풀과 울버린</span>
-                </li>
-                <li>
-                  <div>
-                    <img src={upcoming07} alt="슈퍼배드 4" loading="lazy" />
-                    <div className="eff">
-                      <div
-                        className="btn"
-                        onClick={() =>
-                          openModal(
-                            "https://h.vod.cgv.co.kr/vodCGVa/88389/88389_226910_1200_128_960_540.mp4"
-                          )
-                        }
-                      >
-                        <img
-                          className="play"
-                          src={play}
-                          alt="play"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>슈퍼배드 4</span>
-                </li>
-              </ul>
-              <ul>
-                <li>
-                  <div>
-                    <img
-                      src={upcoming08}
-                      alt="에이리언- 로물루스"
-                      loading="lazy"
-                    />
-                    <div className="eff">
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>에이리언- 로물루스</span>
-                </li>
-                <li>
-                  <div>
-                    <img src={upcoming09} alt="위키드" loading="lazy" />
-                    <div className="eff">
-                      <div
-                        className="btn"
-                        onClick={() =>
-                          openModal(
-                            "https://h.vod.cgv.co.kr/vodCGVa/88076/88076_225892_1200_128_960_540.mp4"
-                          )
-                        }
-                      >
-                        <img
-                          className="play"
-                          src={play}
-                          alt="play"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>위키드</span>
-                </li>
-              </ul>
-              <ul>
-                <li>
-                  <div>
-                    <img src={upcoming10} alt="모아나 2" loading="lazy" />
-                    <div className="eff">
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>모아나 2</span>
-                </li>
-                <li>
-                  <div>
-                    <img src={upcoming11} alt="애니멀 킹덤" loading="lazy" />
-                    <div className="eff">
-                      <div className="link">
-                        <button onClick={() => handleNavigation("/making")}>
-                          상세보기
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <span>애니멀 킹덤</span>
-                </li>
-              </ul>
+          </article>
+          <div aria-label="개봉 예정작 선택" className="upcoming-picker">
+            <p className="upcoming-picker-label">개봉 예정 라인업</p>
+            <div className="upcoming-picker-list">
+              {spotlightMovies.map((movie) => (
+                <button
+                  aria-pressed={selectedMovie.id === movie.id}
+                  className={`upcoming-choice ${
+                    selectedMovie.id === movie.id ? "active" : ""
+                  }`}
+                  key={movie.id}
+                  onClick={() => {
+                    setSelectedId(movie.id);
+                    setDetailsOpen(false);
+                  }}
+                  type="button"
+                >
+                  <MovieArtwork
+                    className="upcoming-choice-artwork"
+                    movie={movie}
+                  />
+                  <span>
+                    <strong>{movie.title}</strong>
+                    <small>
+                      {movie.releaseDate
+                        ? movie.releaseDate.replace(/-/g, ".")
+                        : movie.genre}
+                    </small>
+                  </span>
+                  <span aria-hidden="true" className="choice-arrow">↗</span>
+                </button>
+              ))}
             </div>
+            <p className="upcoming-disclaimer">
+              <span>AS OF {catalogUpdatedAt}</span>
+              개봉·상영 정보는 변경될 수 있습니다. CGV에서 최신 내용을 확인하세요.
+            </p>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+      {trailer && (
+        <TrailerModal
+          onClose={() => setTrailer(null)}
+          poster={trailer.posterUrl}
+          source={trailer.trailerUrl}
+          sourceLabel={
+            trailer.trailerSourceLabel || "CGV 공식 영화 페이지"
+          }
+          sourceUrl={
+            trailer.trailerSourceUrl ||
+            trailer.officialUrl ||
+            trailer.sourceUrl
+          }
+          title={trailer.title}
+          youtubeSearchUrl={trailer.youtubeSearchUrl}
+          videoId={trailer.youtubeId}
+        />
+      )}
+    </section>
   );
 }
 

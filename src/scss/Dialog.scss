@@ -1,0 +1,307 @@
+.dialog-backdrop {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 17, 20, 0.62);
+  backdrop-filter: blur(8px);
+  animation: dialog-fade-in 180ms ease both;
+}
+
+.dialog-panel {
+  width: min(100%, 560px);
+  max-height: min(90vh, 840px);
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  padding: clamp(20px, 4vw, 32px);
+  background: #fff;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.24);
+  animation: dialog-rise-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.auth-required-dialog {
+  width: min(100%, 430px);
+}
+
+.auth-required-content {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.auth-required-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 18px;
+  place-items: center;
+  border-radius: 20px;
+  color: var(--brand);
+  background: var(--soft);
+  font-size: 20px;
+}
+
+.auth-required-content p {
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+.auth-required-content > span:last-child {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.auth-required-actions {
+  display: grid;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.auth-required-actions > button {
+  width: 100%;
+}
+
+.auth-required-later {
+  display: block;
+  margin: 15px auto 0;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  background: transparent;
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.dialog-heading h2 {
+  font-size: clamp(22px, 4vw, 28px);
+  letter-spacing: -0.04em;
+}
+
+.dialog-close {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--canvas);
+}
+
+.dialog-close:hover {
+  color: var(--ink);
+  background: #eceef0;
+}
+
+.trailer-dialog {
+  width: min(100%, 1040px);
+  background: #111;
+  color: #fff;
+}
+
+.trailer-dialog .dialog-heading h2 {
+  color: #fff;
+}
+
+.trailer-video {
+  width: 100%;
+  max-height: 72vh;
+  border-radius: 14px;
+  background: #000;
+}
+
+.trailer-attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+.trailer-attribution a {
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.trailer-video-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+
+.trailer-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.trailer-error {
+  margin-top: 12px;
+  color: #ffafb8;
+  font-size: 13px;
+}
+
+.trailer-storyboard {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 17px;
+  background: #191b1f;
+}
+
+.storyboard-image {
+  position: relative;
+  height: clamp(220px, 42vw, 440px);
+  overflow: hidden;
+  background: #24262a;
+}
+
+.storyboard-image > img,
+.storyboard-image-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.storyboard-image > img {
+  object-fit: cover;
+  opacity: 0.72;
+  animation: storyboard-drift 9s ease-in-out infinite alternate;
+}
+
+.storyboard-image-shade {
+  background:
+    linear-gradient(90deg, rgba(10, 11, 13, 0.3), transparent 65%),
+    linear-gradient(0deg, rgba(10, 11, 13, 0.72), transparent 54%);
+}
+
+.storyboard-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(251, 67, 87, 0.82);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.08);
+}
+
+.storyboard-watermark {
+  position: absolute;
+  bottom: 17px;
+  left: 19px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.18em;
+}
+
+.storyboard-copy {
+  padding: clamp(18px, 3vw, 28px);
+}
+
+.storyboard-copy > span {
+  color: #ff9aa5;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.storyboard-copy h3 {
+  margin-top: 8px;
+  color: #fff;
+  font-size: clamp(21px, 3vw, 30px);
+  letter-spacing: -0.05em;
+}
+
+.storyboard-copy p {
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 12px;
+}
+
+.storyboard-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(18px, 3vw, 28px) 18px;
+}
+
+.storyboard-controls > button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  color: #fff;
+  background: transparent;
+}
+
+.storyboard-controls > button:disabled {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.storyboard-controls > div {
+  display: flex;
+  gap: 7px;
+}
+
+.storyboard-controls > div button {
+  width: 20px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.storyboard-controls > div button.active {
+  background: var(--brand);
+}
+
+.trailer-storyboard + .trailer-error {
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+}
+
+@keyframes storyboard-drift {
+  from { transform: scale(1.02) translateX(-1%); }
+  to { transform: scale(1.09) translateX(1%); }
+}
+
+@keyframes dialog-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-rise-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

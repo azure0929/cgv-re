@@ -1,253 +1,285 @@
-import { useNavigate } from "react-router-dom";
-import AOS from "aos";
-import "aos/dist/aos.css";
-import pakage01 from "@/assets/pakage01.webp";
-import pakage02 from "@/assets/pakage02.webp";
-import pakage03 from "@/assets/pakage03.webp";
-import pakage04 from "@/assets/pakage04.webp";
-import gift01 from "@/assets/gift01.webp";
-import gift02 from "@/assets/gift02.webp";
-import gift03 from "@/assets/gift03.webp";
-import gift04 from "@/assets/gift04.webp";
-import baverage01 from "@/assets/baverage01.webp";
-import baverage02 from "@/assets/baverage02.webp";
-import baverage03 from "@/assets/baverage03.webp";
-import baverage04 from "@/assets/baverage04.webp";
-import plus from "@/assets/plus.png";
+import { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import "@/App.scss";
+import {
+  faBagShopping,
+  faCheck,
+  faPlus,
+  faMinus,
+  faArrowRight,
+} from "@fortawesome/free-solid-svg-icons";
+import Dialog from "@/common/Dialog";
+import AuthRequiredDialog from "@/components/AuthRequiredDialog";
+import { useAuth } from "@/context/AuthContext";
+import {
+  storeData,
+  storeDataUpdatedAt,
+  storeSourceUrl,
+} from "@/data/StoreData";
 import "@/scss/Store.scss";
-import { useEffect } from "react";
+
+const categories = ["추천", "콤보", "팝콘", "음료", "스낵", "캐릭터굿즈"];
+const products = storeData;
+
+const formatPrice = (price) => `${price.toLocaleString("ko-KR")}원`;
 
 function Store() {
-  // Navigate
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [activeCategory, setActiveCategory] = useState("추천");
+  const [cart, setCart] = useState({});
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const [authRequired, setAuthRequired] = useState(false);
 
-  const handleNavigation = (path) => {
-    navigate(path);
+  const visibleProducts = useMemo(
+    () =>
+      activeCategory === "추천"
+        ? products.filter((product) => product.featured)
+        : products.filter((product) => product.category === activeCategory),
+    [activeCategory]
+  );
+  const cartItems = products.filter((product) => cart[product.id] > 0);
+  const cartCount = cartItems.reduce(
+    (total, product) => total + cart[product.id],
+    0
+  );
+  const cartTotal = cartItems.reduce(
+    (total, product) => total + product.price * cart[product.id],
+    0
+  );
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(""), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    if (!user) {
+      setCart({});
+      setCartOpen(false);
+    }
+  }, [user]);
+
+  const changeQuantity = (productId, amount) => {
+    if (!user) {
+      setAuthRequired(true);
+      return;
+    }
+    setCart((current) => {
+      const nextQuantity = (current[productId] || 0) + amount;
+      const nextCart = { ...current };
+      if (nextQuantity <= 0) delete nextCart[productId];
+      else nextCart[productId] = nextQuantity;
+      return nextCart;
+    });
   };
 
-  // AOS
-  useEffect(() => {
-    AOS.init();
-  });
+  const addToCart = (product) => {
+    if (!user) {
+      setSelectedProduct(null);
+      setAuthRequired(true);
+      return;
+    }
+    changeQuantity(product.id, 1);
+    setToast(`${product.name}을(를) 담았어요.`);
+    setSelectedProduct(null);
+  };
+
+  const openCart = () => {
+    if (!user) {
+      setAuthRequired(true);
+      return;
+    }
+    setCartOpen(true);
+  };
 
   return (
-    <div>
-      <section className="store">
-        <div className="inner">
-          <div className="contents">
-            <div className="top">
-              <div
-                className="notice"
-                data-aos="fade-up"
-                data-aos-duration="800"
-              >
-                <span>공지사항</span>
-                <button onClick={() => handleNavigation("/making")}>
-                  [행사/이벤트][CGV]&lt;선재 업고 튀어&gt; 최종화 단체 관람
-                  이벤트 관련 주요 공지<span>NEW</span>
-                </button>
-              </div>
-              <div
-                className="right"
-                onClick={() => handleNavigation("/making")}
-                data-aos="fade-up"
-                data-aos-duration="900"
-              >
-                더 보기
-                <div className="icon">
-                  <FontAwesomeIcon icon={faAngleRight} />
-                </div>
-              </div>
-            </div>
-            <ul className="bottom">
-              <li className="pakage">
-                <div className="title">
-                  <span>패키지</span>
-                  <button onClick={() => handleNavigation("/making")}>
-                    더 보기
-                  </button>
-                </div>
-                <ul className="list">
-                  <li>
-                    <img src={pakage01} alt="pakage01" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>&lt;키타로 탄생...&gt;</span>
-                        <span>18,000원</span>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <img src={pakage02} alt="pakage02" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>우리 패키지</span>
-                        <span>62,000원</span>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-                <ul className="list">
-                  <li>
-                    <img src={pakage03} alt="pakage03" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>나랑 너 패키지</span>
-                        <span>35,000원</span>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <img src={pakage04} alt="pakage04" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>좋은 날 패키지</span>
-                        <span>18,000원</span>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-              </li>
-              <li className="gift">
-                <div className="title">
-                  <span>기프트카드</span>
-                  <button onClick={() => handleNavigation("/making")}>
-                    더 보기
-                  </button>
-                </div>
-                <ul className="list">
-                  <li>
-                    <img src={gift01} alt="gift01" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>CGV바캉스</span>
-                        <span>금액충전형</span>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <img src={gift02} alt="gift02" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>감사해바라기</span>
-                        <span>금액충전형</span>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-                <ul className="list">
-                  <li>
-                    <img src={gift03} alt="gift03" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>PACONNIE A형</span>
-                        <span>금액충전형</span>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <img src={gift04} alt="gift04" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>PACONNIE B형</span>
-                        <span>금액충전형</span>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-              </li>
-              <li className="baverage">
-                <div className="title">
-                  <span>음료</span>
-                  <button onClick={() => handleNavigation("/making")}>
-                    더 보기
-                  </button>
-                </div>
-                <ul className="list">
-                  <li>
-                    <img src={baverage01} alt="baverage01" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>핑크레몬에이드</span>
-                        <span>5,500원</span>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <img src={baverage02} alt="baverage02" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>에이드</span>
-                        <span>5,500원</span>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-                <ul className="list">
-                  <li>
-                    <img src={baverage03} alt="baverage03" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>디카페인 콜드브루</span>
-                        <span>5,000원</span>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <img src={baverage04} alt="baverage04" loading="lazy" />
-                    <div className="info">
-                      <button onClick={() => handleNavigation("/making")}>
-                        <img src={plus} alt="link" />
-                      </button>
-                      <div>
-                        <span>탄산음료(L)</span>
-                        <span>3,500원</span>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-              </li>
-            </ul>
+    <>
+    <section aria-labelledby="store-title" className="store" id="store">
+      <div className="section-shell">
+        <div className="store-notice">
+          <div>
+            <span className="eyebrow">A LITTLE EXTRA</span>
+            <p>영화 한 편을 더 기분 좋게</p>
+          </div>
+          <div className="store-notice-source">
+            <span className="store-notice-text">
+              CGV 공식 스토어 기준 · {storeDataUpdatedAt} 스냅샷
+            </span>
+            <a href={storeSourceUrl} rel="noreferrer" target="_blank">
+              공식 스토어 <FontAwesomeIcon icon={faArrowRight} />
+            </a>
           </div>
         </div>
-      </section>
-    </div>
+        <div className="section-heading store-heading">
+          <div>
+            <h2 id="store-title">스토어</h2>
+            <p>오늘의 관람을 완성하는 작은 즐거움.</p>
+          </div>
+          <button
+            aria-label={`장바구니 보기, ${cartCount}개 상품`}
+            className="cart-button"
+            onClick={openCart}
+            type="button"
+          >
+            <FontAwesomeIcon icon={faBagShopping} />
+            <span>장바구니</span>
+            <strong>{cartCount}</strong>
+          </button>
+        </div>
+        <div aria-label="스토어 카테고리 필터" className="store-tabs" role="group">
+          {categories.map((category) => (
+            <button
+              aria-pressed={activeCategory === category}
+              className={activeCategory === category ? "active" : ""}
+              key={category}
+              onClick={() => setActiveCategory(category)}
+              type="button"
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+        <div className="store-product-grid">
+          {visibleProducts.map((product) => (
+            <article className="store-product-card" key={product.id}>
+              <button
+                aria-label={`${product.name} 자세히 보기`}
+                className="store-product-image"
+                onClick={() => setSelectedProduct(product)}
+                type="button"
+              >
+                <img alt="" loading="lazy" src={product.image} />
+                <span>자세히 보기</span>
+              </button>
+              <div className="store-product-info">
+                <span>{product.category}</span>
+                <h3>{product.name}</h3>
+                <p>{product.detail}</p>
+                <div>
+                  <strong>{formatPrice(product.price)}</strong>
+                  <button
+                    aria-label={`${product.name} 장바구니에 담기`}
+                    onClick={() => addToCart(product)}
+                    type="button"
+                  >
+                    <FontAwesomeIcon icon={faPlus} />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="store-footer-note">
+          <span>CGV STORE</span>
+          <p>상품 정보는 CGV 공식 스토어 스냅샷이며, 주문·결제 기능은 연결되지 않습니다.</p>
+          <button className="text-link" onClick={openCart} type="button">
+            장바구니 확인 <FontAwesomeIcon icon={faArrowRight} />
+          </button>
+        </div>
+        {toast && (
+          <p aria-live="polite" className="store-toast" role="status">
+            <FontAwesomeIcon icon={faCheck} /> {toast}
+          </p>
+        )}
+      </div>
+      {selectedProduct && (
+        <Dialog
+          className="product-dialog"
+          onClose={() => setSelectedProduct(null)}
+          title={selectedProduct.name}
+        >
+          <img alt="" className="product-dialog-image" src={selectedProduct.image} />
+          <span className="product-dialog-category">{selectedProduct.category}</span>
+          <p className="product-dialog-detail">{selectedProduct.detail}</p>
+          <div className="product-dialog-bottom">
+            <strong>{formatPrice(selectedProduct.price)}</strong>
+            <button
+              className="primary-button"
+              onClick={() => addToCart(selectedProduct)}
+              type="button"
+            >
+              장바구니 담기 <FontAwesomeIcon icon={faPlus} />
+            </button>
+          </div>
+          <p className="product-demo-note">
+            실제 CGV 상품 정보를 참고한 포트폴리오 데모입니다. 주문·결제는 불가합니다.
+          </p>
+        </Dialog>
+      )}
+      {cartOpen && user && (
+        <Dialog
+          className="cart-dialog"
+          onClose={() => setCartOpen(false)}
+          title="장바구니"
+        >
+          {cartItems.length ? (
+            <>
+              <ul className="cart-items">
+                {cartItems.map((product) => (
+                  <li key={product.id}>
+                    <img alt="" src={product.image} />
+                    <span className="cart-item-copy">
+                      <strong>{product.name}</strong>
+                      <small>{formatPrice(product.price)}</small>
+                    </span>
+                    <span className="quantity-control">
+                      <button
+                        aria-label={`${product.name} 수량 줄이기`}
+                        onClick={() => changeQuantity(product.id, -1)}
+                        type="button"
+                      >
+                        <FontAwesomeIcon icon={faMinus} />
+                      </button>
+                      <span>{cart[product.id]}</span>
+                      <button
+                        aria-label={`${product.name} 수량 늘리기`}
+                        onClick={() => changeQuantity(product.id, 1)}
+                        type="button"
+                      >
+                        <FontAwesomeIcon icon={faPlus} />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="cart-total">
+                <span>예상 합계</span>
+                <strong>{formatPrice(cartTotal)}</strong>
+              </div>
+              <button className="primary-button checkout-demo-button" disabled type="button">
+                결제 기능은 데모에서 제공하지 않습니다
+              </button>
+              <p className="product-demo-note">
+                이 장바구니는 브라우저 메모리에서만 유지되며 주문·결제되지 않습니다.
+              </p>
+            </>
+          ) : (
+            <div className="cart-empty">
+              <FontAwesomeIcon icon={faBagShopping} />
+              <strong>장바구니가 비어 있어요.</strong>
+              <span>마음에 드는 상품을 담아보세요.</span>
+              <button
+                className="secondary-button"
+                onClick={() => setCartOpen(false)}
+                type="button"
+              >
+                상품 둘러보기
+              </button>
+            </div>
+          )}
+        </Dialog>
+      )}
+    </section>
+    {authRequired && (
+      <AuthRequiredDialog
+        message="장바구니는 로그인 후 이용할 수 있어요."
+        onClose={() => setAuthRequired(false)}
+        onAuthenticated={() => setAuthRequired(false)}
+      />
+    )}
+    </>
   );
 }
 

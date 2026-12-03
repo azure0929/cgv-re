@@ -1,5 +1,6 @@
 import Header from "@/common/Header.js";
 import Intro from "@/components/Intro.js";
+import DoomsdayChallenge from "@/components/DoomsdayChallenge.js";
 import MovieChart from "@/components/MovieChart.js";
 import Upcoming from "@/components/Upcoming.js";
 import Theater from "@/components/Theater.js";
@@ -11,6 +12,7 @@ function Main() {
     <div>
       <Header />
       <Intro />
+      <DoomsdayChallenge />
       <MovieChart />
       <Upcoming />
       <Theater />
