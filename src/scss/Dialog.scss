@@ -28,6 +28,7 @@
 
 .auth-required-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   text-align: center;
 }
@@ -58,6 +59,7 @@
 
 .auth-required-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 9px;
   margin-top: 24px;
 }
